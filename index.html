@@ -163,7 +163,21 @@ details.mcard summary small{grid-column:1/-1;color:var(--soft);font-size:12px}
 .pcard{background:var(--card);border-radius:32px;padding:24px;max-width:360px;width:100%}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--uva);color:#fff;padding:10px 18px;border-radius:16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.sheet,.ringbox .pg,.toast{transition:none}</style>
+:root{--q90:light-dark(#a899f5,#d5ccff);--q50:light-dark(#7b62f0,#b6a4ff);--q10:light-dark(#34286e,#7f70d6)}
+.lpsvg{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.lpsvg text{font:500 10px 'DM Sans',sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.lpsvg .gl{stroke:var(--line);stroke-width:1}
+.lpsvg .ln{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.lpsvg .q90{stroke:var(--q90)}.lpsvg .q50{stroke:var(--q50)}.lpsvg .q10{stroke:var(--q10)}
+#lpPerf,#lpDepto,#lpMeses{flex-wrap:wrap}
+.lpsvg .band{fill:var(--q50);opacity:.13}
+.key{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.lpsum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lpsum:last-child{border-bottom:0}.lpsum small{grid-column:1/-1;color:var(--soft);font-size:12px}
+.warn{background:#fff4d6;color:#5c4400;border-radius:16px;padding:10px 12px;font-size:13px;margin-top:10px}
+:root[data-theme=dark] .warn{background:#3a3114;color:#ffe9a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#3a3114;color:#ffe9a8}}
+@media (prefers-reduced-motion:reduce){.sheet,.ringbox .pg,.toast{transition:none}}</style>
 </head>
 <body>
 <div class="app">
@@ -192,26 +206,26 @@ details.mcard summary small{grid-column:1/-1;color:var(--soft);font-size:12px}
   <main>
     <div class="card" id="mesCard" hidden></div>
     <div class="card"><h2>En qué gastaste <a data-go="flujos">Presupuesto</a></h2><div id="cats"></div><p class="note" id="catNote">Tocá una categoría para ver el detalle. Las compras con tarjeta cuentan el mes en que las hiciste (las cuotas, el mes del resumen).</p></div>
+    <div class="card"><h2>Últimos movimientos <a data-go="movs">Ver todos</a></h2><div id="recent"></div></div>
+    <div class="card" id="liqCard" data-go="inv" style="cursor:pointer"></div>
   </main>
 </section>
 
 <section class="view" id="v-movs"><main>
   <h1 class="title">Movimientos</h1>
-  <div class="chips" id="filt"><button class="chip" data-f="all" aria-pressed="true">Todo</button><button class="chip" data-f="venta" aria-pressed="false">Ventas USD</button><button class="chip" data-f="gasto" aria-pressed="false">Gastos</button><button class="chip" data-f="deuda" aria-pressed="false">Me deben</button></div>
+  <div class="card" id="debCard"><h2>Te deben <span id="debTot" class="amt"></span></h2><div id="deudas"></div></div>
+  <div class="chips" id="filt" style="margin-top:14px"><button class="chip" data-f="all" aria-pressed="true">Todo</button><button class="chip" data-f="venta" aria-pressed="false">Ventas USD</button><button class="chip" data-f="gasto" aria-pressed="false">Gastos</button><button class="chip" data-f="deuda" aria-pressed="false">Me deben</button></div>
   <div id="all"></div>
+  <div class="card" id="histCard" hidden><h2>Cuánto gastaste cada mes</h2><p class="sub" id="histSub"></p><div id="histBars"></div><p class="note" id="histNote"></p></div>
 </main></section>
 
 <section class="view" id="v-flujos"><main>
   <h1 class="title">Plan</h1>
-  <div class="seg" id="planSeg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 4px"><button type="button" data-ps="pres" aria-pressed="true">Presupuesto</button><button type="button" data-ps="flu" aria-pressed="false">Flujos proyectados</button></div>
+  <div class="seg" id="planSeg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 4px"><button type="button" data-ps="pres" aria-pressed="true">Este mes</button><button type="button" data-ps="flu" aria-pressed="false">12 meses</button><button type="button" data-ps="lp" aria-pressed="false">Largo plazo</button></div>
   <div id="ps-pres">
-    <div class="kpi"><small id="pKpiT">Lo que te queda libre</small><span class="fig" id="pKpi">—</span><p id="pKpiSub"></p></div>
+    <div class="kpi"><small id="pKpiT">Lo que te queda libre</small><span class="fig" id="pKpi">—</span><p id="pKpiSub"></p></div><div id="pKpiW"></div>
     <div class="card"><h2>Gastos fijos <span class="amt" id="fijTot"></span></h2><div id="fijList"></div><button class="paid" type="button" id="fijAdd" style="margin-top:10px">+ Agregar fijo</button></div>
     <div class="card"><h2>Gastos variables <span class="amt" id="varTot"></span></h2><p class="sub" id="varSub">Tope por mes para cada categoría y cuánto llevás gastado.</p><div id="varList"></div></div>
-    <div class="card" id="liqCard" data-go="inv" style="cursor:pointer"></div>
-    <div class="card"><h2>Te deben <span id="debTot" class="amt"></span></h2><div id="deudas"></div></div>
-    <div class="card"><h2>Últimos movimientos <a data-go="movs">Ver todos</a></h2><div id="recent"></div></div>
-    <div class="card" id="histCard" hidden><h2>Cuánto gastaste cada mes</h2><p class="sub" id="histSub"></p><div id="histBars"></div><p class="note" id="histNote"></p></div>
     <p class="note">Para que los variables se vayan llenando, anotá cada compra: con tarjeta (medio "Tarjeta Santander" o "Tarjeta MP"), Mercado Pago, transferencia o efectivo. Cuando pagás el resumen, anotalo como "Pago tarjeta": cuenta como salida de plata pero no se suma dos veces en las categorías. También me podés mandar el resumen y lo cargo yo.</p>
   </div>
   <div id="ps-flu" hidden>
@@ -220,6 +234,24 @@ details.mcard summary small{grid-column:1/-1;color:var(--soft);font-size:12px}
   <div class="card"><h2>Mes a mes</h2><div id="fBars"></div><p class="note">Verde: lo que te queda libre. Lila: depto, cuotas, fijos y tu presupuesto de variables.</p></div>
   <div id="fList"></div>
   <p class="note" id="fNote"></p>
+  </div>
+  <div id="ps-lp" hidden>
+  <p class="sub">Cuánta plata podrías tener a cada edad si seguís ahorrando lo que ahorrás de verdad. Todo en dólares de hoy (sin inflación). Son 1.000 escenarios simulados: sirven para ver un rango, no son una predicción.</p>
+  <div class="kpi" id="lpHero"></div>
+  <div class="grid2" id="lpBoxes"></div>
+  <div id="lpWarn"></div>
+  <div class="card"><h2>Tu patrimonio por edad</h2><div id="lpChart"></div><p class="note">Tocá o arrastrá sobre el gráfico para ver cuánto tendrías a cada edad.</p><details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Ver tabla</summary><div class="scroll" id="lpTbl"></div></details></div>
+  <div class="card"><h2>Escenarios <span id="lpAge" style="font:500 14px 'DM Sans',sans-serif;color:var(--soft)"></span></h2><div id="lpScen"></div>
+    <button class="paid" type="button" id="lpNew" style="margin-top:12px">Nuevo escenario al azar</button><div id="lpRand"></div></div>
+  <div class="card"><h2>Por mes, hoy <span id="lpRefM" style="font:500 14px 'DM Sans',sans-serif;color:var(--soft)"></span></h2><div id="lpMes"></div></div>
+  <div class="card"><h2>Supuestos</h2>
+    <div class="two"><div><label for="lpEdad">Mi edad</label><input id="lpEdad" data-lp="edad" type="number" inputmode="numeric" min="14" max="100"></div><div><label for="lpAnos">Años a proyectar</label><input id="lpAnos" data-lp="anos" type="number" inputmode="numeric" min="1" max="60"></div></div>
+    <div class="two"><div><label for="lpAh">Ahorro por mes (USD, con la cuota del depto)</label><input id="lpAh" data-lp="ahorro" type="number" inputmode="decimal" min="0" placeholder="automático"></div><div><label for="lpDeja">Dejo de ahorrar a los (edad)</label><input id="lpDeja" data-lp="deja" type="number" inputmode="numeric" min="0" placeholder="nunca"></div></div>
+    <label for="lpMeta">Meta de patrimonio (USD) para el % de éxito</label><input id="lpMeta" data-lp="meta" type="number" inputmode="decimal" min="0">
+    <label>Cómo invertís</label><div class="chips" id="lpPerf"></div><p class="note" id="lpPerfN"></p>
+    <label>Depto de Real Option</label><div class="chips" id="lpDepto"></div>
+    <label>Meses completos (tocá para marcar los que cargaste enteros)</label><div class="chips" id="lpMeses"></div><p class="note" id="lpMesesN"></p>
+  </div>
   </div>
 </main></section>
 <div class="party" id="fijDlg" role="dialog" aria-modal="true" aria-labelledby="fdT"><form class="pcard" id="fijForm" style="text-align:left"><h2 id="fdT" style="font-size:22px">Gasto fijo</h2>
@@ -308,7 +340,11 @@ function stats(m){
   const compras=ms.filter(x=>x.tipo==="compra"),cU=compras.reduce((s,x)=>s+num(x.usd),0),cA=compras.reduce((s,x)=>s+num(x.ars),0);
   return {ms,ventas,gastos,vU,vA,gA,gU,cU,cA,deliv,ah:num(cfg.ingresoUSD)-vU-gU+cU,inA:num(cfg.sueldoARS)+otrosIng()+vA,leak:num(cfg.sueldoARS)+otrosIng()+vA-gA-cA,has:ventas.length>0||compras.length>0};
 }
-function otrosIng(){return (plan?.otrosIngresos||[]).reduce((s,o)=>s+num(o.ars),0)}
+/* Si OSDE y monotributo están marcados "lo paga la empresa", no suman como gasto; entonces su reintegro tampoco suma como ingreso (entra y sale). */
+const hasReint=()=>((plan&&plan.fijos)||[]).some(f=>f.reint);
+const isReintIng=o=>hasReint()&&/reintegr|prepaga|osde|monotribut/i.test(String(o.n||""));
+const ingOtros=()=>(plan?.otrosIngresos||[]).filter(o=>!isReintIng(o));
+function otrosIng(){return ingOtros().reduce((s,o)=>s+num(o.ars),0)}
 const FIJ=["Fijo","Expensas"];const INVC=["Cuota depto","Inversión"];const isInv=x=>INVC.includes(x.cat);
 const PAYCARD={"Pago tarjeta Santander":"Tarjeta Santander","Pago tarjeta MP":"Tarjeta MP"};
 function isReint(x){const ns=((plan&&plan.fijos)||[]).filter(f=>f.reint).map(f=>String(f.n).toLowerCase());const t=String(x.nota||"").toLowerCase();return ns.some(n=>n&&t.startsWith(n))}
@@ -329,6 +365,22 @@ function gastoMes(m){const r={tot:0,fij:0,var:0,tar:0,inv:0,reint:0,dev:0,ext:0,
     if(c&&r.cat[c]!=null){r.cat[c]-=v;if(FIJ.includes(x.cat))r.fij-=v;else r.var-=v;(r.items[c]=r.items[c]||[]).push({...x,nota:`Te devolvió ${x.persona||"alguien"}: ${x.nota||""}`,v:-v,medio:x.estado==="cobrado"?"cobrado":"pendiente"})}else r.devSin+=v});
   r.tot-=r.dev;return r}
 function months(){const s=new Set(movs.map(x=>String(x.fecha||"").slice(0,7)).filter(Boolean));return [...s].sort()}
+
+/* ---------- gasto real y meses completos ---------- */
+let cerr={},proy={};
+const cerrados=()=>Object.keys(cerr).filter(k=>cerr[k]&&k<today().slice(0,7)).sort();
+const ingBase=()=>num(cfg.sueldoARS)+otrosIng()+num(cfg.ingresoUSD)*TC();
+function depMes(m){const tc=TC();return movs.filter(x=>String(x.fecha||"").startsWith(m)&&x.tipo==="gasto"&&x.cat==="Cuota depto").reduce((s,x)=>s+(x.moneda==="USD"?num(x.monto)*tc:num(x.monto)),0)}
+/* Lo que gastás de verdad por mes (sin la cuota del depto, que es inversión): promedio de los últimos 6 meses completos; si no hay, el presupuesto. */
+function gastoReal(){const ms=cerrados().slice(-6);
+  if(ms.length)return{v:ms.reduce((s,m)=>s+gastoMes(m).tot,0)/ms.length,n:ms.length,fuente:"real"};
+  const tc=TC(),cur=today().slice(0,7),f=((plan&&plan.fijos)||[]).filter(x=>!x.reint).reduce((s,x)=>s+(x.moneda==="USD"?num(x.monto)*tc:num(x.monto)),0),v=((plan&&plan.variables)||[]).reduce((s,x)=>s+num(x.monto),0),c=((plan&&plan.cuotas)||[]).filter(x=>x.desde<=cur&&cur<=x.hasta).reduce((s,x)=>s+num(x.monto),0);
+  return{v:f+v+c,n:0,fuente:"presupuesto"}}
+/* Lo que te queda por mes en USD (incluye lo que va al depto) y cuánto de eso es la cuota del depto. */
+function ahorroReal(){const tc=TC(),ms=cerrados().slice(-6);
+  if(ms.length){const ib=ingBase(),r=ms.map(m=>({s:ib-gastoMes(m).tot,d:depMes(m)}));return{usd:r.reduce((s,x)=>s+x.s,0)/r.length/tc,dep:r.reduce((s,x)=>s+x.d,0)/r.length/tc,n:ms.length,fuente:"real"}}
+  const f=flows()[0];if(!f)return{usd:0,dep:0,n:0,fuente:"presupuesto"};
+  const ro=f.out.filter(o=>o.k==="ro").reduce((s,o)=>s+o.ars,0);return{usd:(f.L+ro)/tc,dep:ro/tc,n:0,fuente:"presupuesto"}}
 
 /* ---------- almacenamiento local (en el celular) ---------- */
 const LS="wealthy-v1";
@@ -397,13 +449,15 @@ function flows(){
     inc.push({n:"Sueldo",ars:num(cfg.sueldoARS)});
     if(plan.aguinaldo&&(mm==="12"||mm==="06")){const y=+m.slice(0,4),s0=new Date(y,mm==="06"?0:6,1),e=new Date(y,mm==="06"?5:11,31),ini=new Date((plan.ingresoDesde||"2000-01-01")+"T00:00"),d0=ini>s0?ini:s0,D=x=>Math.round(x/864e5),dias=Math.max(0,D(e-d0)+1),tot=D(e-s0)+1;if(dias)inc.push({n:"Aguinaldo (estimado)",ars:num(cfg.sueldoARS)/2*dias/tot,est:true,sub:dias<tot?`proporcional: ${dias} de ${tot} días del semestre`:""})}
     inc.push({n:"Ingreso en dólares",ars:num(cfg.ingresoUSD)*tc,u:num(cfg.ingresoUSD)});
-    (plan.otrosIngresos||[]).forEach(o=>inc.push({n:o.n,ars:num(o.ars)}));
-    invFlows().filter(f=>f.fecha.slice(0,7)===m).forEach(f=>inc.push({n:`${f.t} · ${f.tipo}`,ars:f.usd*tc,u:f.usd,est:f.est}));
+    ingOtros().forEach(o=>inc.push({n:o.n,ars:num(o.ars)}));
+    const flM=invFlows().filter(f=>f.fecha.slice(0,7)===m);
+    flM.filter(f=>f.tipo!=="amortización").forEach(f=>inc.push({n:`${f.t} · ${f.tipo}`,ars:f.usd*tc,u:f.usd,est:f.est}));
+    const cap=flM.filter(f=>f.tipo==="amortización").map(f=>({n:`${f.t} · amortización`,ars:f.usd*tc,u:f.usd,est:f.est}));
     ro.filter(x=>x.m===m).forEach(x=>out.push({n:"Real Option · "+x.label,ars:x.dol?x.usd*tc:x.ars,k:"ro",est:x.est}));
     (plan.cuotas||[]).filter(c=>c.desde<=m&&m<=c.hasta).forEach(c=>{const tot=((+c.hasta.slice(0,4)-+c.desde.slice(0,4))*12+(+c.hasta.slice(5)-+c.desde.slice(5)))+1,k=((+m.slice(0,4)-+c.desde.slice(0,4))*12+(+mm-+c.desde.slice(5)));out.push({n:`${c.n} · ${c.tarjeta}`,sub:`queda${tot-k-1===1?"":"n"} ${tot-k-1} después de esta`,ars:num(c.monto),k:"cu"})});
     (plan.fijos||[]).filter(f=>!f.reint).forEach(f=>out.push({n:f.n,sub:f.sub||"",ars:f.moneda==="USD"?num(f.monto)*tc:num(f.monto),k:"fi"}));
     const vt=(plan.variables||[]).reduce((s,v)=>s+num(v.monto),0);if(vt)out.push({n:"Gastos variables",sub:"según tu presupuesto",ars:vt,k:"va"});
-    const I=inc.reduce((s,x)=>s+x.ars,0),O=out.reduce((s,x)=>s+x.ars,0);res.push({m,inc,out,I,O,L:I-O});}
+    const I=inc.reduce((s,x)=>s+x.ars,0),O=out.reduce((s,x)=>s+x.ars,0);res.push({m,inc,out,cap,I,O,L:I-O});}
   return res;
 }
 function renderPres(){
@@ -411,13 +465,15 @@ function renderPres(){
   const fij=plan.fijos||[],fT=fij.filter(f=>!f.reint).reduce((s,f)=>s+(f.moneda==="USD"?num(f.monto)*tc:num(f.monto)),0);
   $("fijTot").textContent=ars(fT);
   $("fijList").innerHTML=fij.length?fij.map((f,i)=>`<div class="li" data-fij="${i}" role="button" tabindex="0" style="padding-inline:0;cursor:pointer"><div>${esc(f.n)}${f.reint?'<span class="tag">lo paga la empresa</span>':""}<small>${esc(f.sub||"")}</small></div><span class="amt"${f.reint?' style="opacity:.45;text-decoration:line-through"':""}>${f.moneda==="USD"?usd(num(f.monto)):ars(num(f.monto))}</span></div>`).join(""):`<p class="empty">Todavía no cargaste gastos fijos.</p>`;
-  const vars=plan.variables||[],S=stats(m);
-  const spent={};S.gastos.filter(x=>x.moneda!=="USD"&&!isPay(x)).forEach(x=>spent[x.cat]=(spent[x.cat]||0)+num(x.monto));
+  const vars=plan.variables||[];
+  const spent=gastoMes(m).cat; /* mismo cálculo que el Inicio, así los números coinciden */
   const vT=vars.reduce((s,v)=>s+num(v.monto),0),sT=VARCATS.reduce((s,c)=>s+(spent[c]||0),0);
   $("varTot").textContent=ars(vT);$("varSub").textContent=`${MES(m)}: llevás ${ars(sT)} de ${ars(vT)}.`;
   $("varList").innerHTML=VARCATS.map(c=>{const b=num((vars.find(v=>v.cat===c)||{}).monto),g=spent[c]||0,pc=b?g/b:0;return `<div class="cat"><div><span>${esc(c)}</span><span style="display:flex;align-items:center;gap:6px"><b class="amt" style="color:${pc>1?"#d93a4f":"inherit"}">${ars(g)}</b><span style="color:var(--soft);font-size:13px">de</span><input data-var="${esc(c)}" type="number" inputmode="decimal" value="${b||""}" placeholder="0" aria-label="Tope ${esc(c)}" style="width:110px;min-height:36px;padding:4px 8px;font-size:14px;text-align:right"></span></div><p><i style="width:${Math.min(100,pc*100)}%;background:${pc>1?"var(--cereza)":pc>.8?"#f5c451":"var(--lila)"}"></i></p></div>`}).join("");
   const F=flows(),fm=F.find(x=>x.m===m)||F[0];
-  if(fm){$("pKpiT").textContent=`Lo que te queda libre en ${MES(fm.m)}`+((fm.m.slice(5)==="12"||fm.m.slice(5)==="06")&&plan.aguinaldo?" (con aguinaldo)":"");$("pKpi").textContent=ars(fm.L);$("pKpiSub").textContent=`≈ ${usd0(fm.L/tc)} en ${MES(fm.m)} · entran ${ars(fm.I)} y se van ${ars(fm.O)} entre depto, cuotas, fijos y variables.`}
+  if(fm){$("pKpiT").textContent=`Lo que te queda libre en ${MES(fm.m)}`+((fm.m.slice(5)==="12"||fm.m.slice(5)==="06")&&plan.aguinaldo?" (con aguinaldo)":"");$("pKpi").textContent=ars(fm.L);$("pKpiSub").textContent=`≈ ${usd0(fm.L/tc)} según tu presupuesto · entran ${ars(fm.I)} y se van ${ars(fm.O)} entre depto, cuotas, fijos y variables.`;
+    const gr=gastoReal(),roO=fm.out.filter(o=>o.k==="ro").reduce((s,o)=>s+o.ars,0),Lr=fm.I-roO-gr.v;
+    $("pKpiW").innerHTML=gr.fuente==="real"?`<div class="warn"><b>Con lo que gastás de verdad</b> (promedio de ${gr.n} mes${gr.n>1?"es":""} completo${gr.n>1?"s":""}, ${ars(gr.v)} por mes) te quedan <b>≈ ${usd0(Lr/tc)}</b> por mes, no ${usd0(fm.L/tc)}. ${Lr<fm.L?`El presupuesto está ${usd0((fm.L-Lr)/tc)} por mes más optimista que la realidad.`:"El presupuesto es más conservador que lo que gastás."}</div>`:`<div class="warn">Esto sale del presupuesto, no de lo que gastás de verdad. Cuando marques meses como completos (en Plan › Largo plazo › Supuestos), acá te muestro la diferencia.</div>`}
 }
 function renderHist(){
   if(!hist){$("histCard").hidden=true;return}$("histCard").hidden=false;
@@ -428,20 +484,27 @@ function renderHist(){
   $("histBars").innerHTML=ks.map(k=>`<div class="fbar" style="grid-template-columns:64px minmax(0,1fr) 96px"><span>${esc(MES(k))}${(hist.parcial||[]).includes(k)?"*":""}</span><span class="tr"><i style="width:${num(mp[k])/mx*100}%;background:var(--lila)"></i><i style="width:${num(st[k])/mx*100}%;background:var(--pist)"></i></span><b>${ars(num(mp[k])+num(st[k]))}</b></div>`).join("");
   $("histNote").textContent=(hist.nota||"")+" Lila: Mercado Pago. Verde: resumen Santander del mes (incluye OSDE y cuotas).";
 }
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-posusd]");if(!b||!inv)return;const i=+b.dataset.posusd,p=(inv.pos||[])[i];if(!p)return;
+  const v=prompt(`Valor actual de ${p.t} en USD (el total de tu tenencia)`,num(p.usdValor));if(v==null)return;const n=num(v);if(!(n>=0))return;
+  const l=(inv.pos||[]).map((x,j)=>j===i?{...x,usdValor:n,usdAct:today()}:x);try{await db.doc("inv/balanz").update({pos:l});toast("Valor actualizado")}catch(err){toast("No se pudo guardar")}});
 async function savePlan(patch){if(!db)return;try{await db.doc("config/plan").update(patch);toast("Guardado")}catch(e){toast("No se pudo guardar")}}
 let fijIdx=null;
 function openFij(i){fijIdx=i;const f=i!=null?plan.fijos[i]:{n:"",monto:"",moneda:"ARS",sub:""};$("fdN").value=f.n;$("fdM").value=f.monto;$("fdC").value=f.moneda||"ARS";$("fdS").value=f.sub||"";$("fdDel").hidden=i==null;$("fijDlg").classList.add("on");$("fdN").focus()}
 function renderFlujos(){
   if(!plan){$("fBars").innerHTML=`<p class="empty">Cargando el plan…</p>`;return}
   const F=flows(),tc=TC(),six=F.slice(0,6),avg=six.reduce((s,x)=>s+x.L,0)/six.length;
-  $("fKpi").textContent=ars(avg);$("fKpiSub").textContent=`≈ ${usd0(avg/tc)} por mes al dólar de ${ars(tc)}, después de fijos, cuotas, depto y variables.`;
+  $("fKpi").textContent=ars(avg);
+  const gr=gastoReal(),avgR=six.reduce((s,x)=>s+x.I-x.out.filter(o=>o.k==="ro").reduce((a,o)=>a+o.ars,0),0)/six.length-gr.v;
+  $("fKpiSub").textContent=`≈ ${usd0(avg/tc)} por mes al dólar de ${ars(tc)}, después de fijos, cuotas, depto y variables del presupuesto.`+(gr.fuente==="real"?` Con tu gasto real (${gr.n} mes${gr.n>1?"es":""} completo${gr.n>1?"s":""}) serían ≈ ${usd0(avgR/tc)}.`:" Todavía sin meses completos: es solo presupuesto.");
   const mx=Math.max(...F.map(x=>x.I));
   $("fBars").innerHTML=F.map(x=>`<div class="fbar"><span>${esc(MES(x.m))}</span><span class="tr"><i style="width:${Math.min(100,x.O/mx*100)}%;background:var(--lila)"></i><i style="width:${Math.max(0,x.L/mx*100)}%;background:var(--pist)"></i></span><b>${ars(x.L)}</b></div>`).join("");
   const row=(n,sub,a,neg,est)=>`<div class="li"><div>${esc(n)}${est?'<span class="tag">estimado</span>':""}${sub?`<small>${esc(sub)}</small>`:""}</div><span class="amt${neg?"":" in"}">${neg?"−":"+"}${ars(a)}</span></div>`;
-  $("fList").innerHTML=F.map((x,i)=>`<details class="mcard"${i===0?" open":""}><summary><b>${esc(MES(x.m))}</b><b class="amt${x.L>=0?" in":""}">${ars(x.L)}</b><small>Entra ${ars(x.I)} · Comprometido ${ars(x.O)} · Libre ≈ ${usd0(x.L/tc)}</small></summary>${x.inc.map(a=>row(a.n,a.u?usd(a.u):"",a.ars,false,a.est)).join("")}${x.out.map(a=>row(a.n,a.sub,a.ars,true,a.est)).join("")}</details>`).join("");
+  $("fList").innerHTML=F.map((x,i)=>`<details class="mcard"${i===0?" open":""}><summary><b>${esc(MES(x.m))}</b><b class="amt${x.L>=0?" in":""}">${ars(x.L)}</b><small>Entra ${ars(x.I)} · Comprometido ${ars(x.O)} · Libre ≈ ${usd0(x.L/tc)}</small></summary>${x.inc.map(a=>row(a.n,a.u?usd(a.u):"",a.ars,false,a.est)).join("")}${x.out.map(a=>row(a.n,a.sub,a.ars,true,a.est)).join("")}${(x.cap||[]).length?`<div class="li" style="background:var(--bg)"><div><b>Capital que vuelve</b> <span class="tag">no es plata libre</span><small>Amortizaciones de bonos: es plata tuya que sale de la inversión, no suma al libre. ${(x.cap||[]).map(a=>esc(a.n)+" "+usd(a.u)).join(" · ")}</small></div><span class="amt" style="color:var(--soft)">${ars(x.cap.reduce((s,a)=>s+a.ars,0))}</span></div>`:""}</details>`).join("");
   $("fNote").textContent=plan.nota||"";
 }
 function invFlows(){return inv?(inv.flujos||[]).filter(f=>f.fecha>=today()):[]}
+/* costo en USD de una posición: dólares directos, o costoUsd / tcCompra si los cargaron; si no, null (no se puede saber la ganancia real en dólares) */
+function costoUsd(p){if(p.usd)return num(p.usdCosto);if(p.costoUsd!=null&&p.costoUsd!=="")return num(p.costoUsd);if(num(p.tcCompra)>0&&num(p.costo)>0)return num(p.costo)/num(p.tcCompra);return null}
 function posVal(p){const px=precios&&precios[p.t]!=null?num(precios[p.t]):num(p.precio);return p.usd?num(p.usdValor):px*num(p.cant)}
 function roFut(){return roPays().filter(x=>!x.paid).reduce((s,x)=>s+(x.dol?x.usd*TC():x.ars),0)/TC()}
 function roVal(opt){if(!plan||!plan.ro)return 0;const r=plan.ro,m2p=opt?num(r.usdM2):num(r.usdM2Cons||r.usdM2),com=num(r.comision),P=roPays(),tot=P.reduce((s,x)=>s+x.usd,0),f=tot?P.filter(x=>x.paid).reduce((s,x)=>s+x.usd,0)/tot:0;return num(r.m2)*m2p*num(r.share)*f*(1-com)}
@@ -449,32 +512,34 @@ function renderInv(){
   const tc=TC();let h="";
   const COLS={"CEDEARs":"#b6a4ff","ONs":"#a8de9c","Bonos":"#cfe8ff","Acciones":"#ffd59e","Fondos":"#ffb3bd","Liquidez":"#9aa0b5"};
   let bal=0,groups={};
-  if(inv){(inv.pos||[]).forEach(p=>{const v=p.usd?num(p.usdValor)*tc:posVal(p);bal+=v;(groups[p.tipo]=groups[p.tipo]||[]).push({...p,v})});bal+=num(inv.liquidezARS);if(num(inv.liquidezARS))groups["Liquidez"]=[{t:"Dólares en cuenta",nombre:"Disponible",v:num(inv.liquidezARS),costo:num(inv.liquidezARS)}]}
+  if(inv){(inv.pos||[]).forEach((p,i)=>{const v=p.usd?num(p.usdValor)*tc:posVal(p);bal+=v;(groups[p.tipo]=groups[p.tipo]||[]).push({...p,v,i})});bal+=num(inv.liquidezARS);if(num(inv.liquidezARS))groups["Liquidez"]=[{t:"Dólares en cuenta",nombre:"Disponible",v:num(inv.liquidezARS),costo:num(inv.liquidezARS)}]}
   const dep=roVal(false),depOpt=roVal(true),balU=bal/tc,efe=num(cfg.efectivoUSD);
   let liqHoy=efe+num(inv?.liquidezARS)/tc,liq2=0;(inv?.pos||[]).forEach(p=>{if(p.usd)liqHoy+=num(p.usdValor);else liq2+=posVal(p)/tc});
   const tot=liqHoy+liq2+dep;LQ={hoy:liqHoy,dos:liq2,dep};
   const parts=Object.entries(groups).map(([k,l])=>[k,l.reduce((s,x)=>s+x.v,0)/tc]);
   if(dep)parts.push(["Depto",dep]);COLS.Depto="#a8de9c";COLS.ONs="#7fc9a0";
   const L=[["Disponible hoy",liqHoy,"#a8de9c","Dólares fuera de Balanz, disponible en la cuenta y fondo money market (rescate en el día)."],["En 1 o 2 días, vendiendo",liq2,"#b6a4ff","Bonos, ONs, CEDEARs y acciones: se venden rápido pero el precio puede estar abajo justo cuando lo necesitás."],["Inmovilizado",dep,"#ffb3bd","Tu parte del depto: no se puede usar hasta venderlo o escriturar, y vender lleva meses."]];
-  h+=`<div class="inv"><h2>Liquidez</h2><p class="sub">Cuánto podrías usar y en cuánto tiempo, si mañana necesitás plata.</p>
+  const liqH=`<div class="inv"><h2>Liquidez</h2><p class="sub">Cuánto podrías usar y en cuánto tiempo, si mañana necesitás plata.</p>
     <div class="split" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:10px">${L.map(x=>`<i style="display:block;width:${Math.max(0,x[1])/tot*100}%;background:${x[2]}"></i>`).join("")}</div>
     ${L.map(x=>`<div class="li" style="padding-inline:0"><div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x[2]};margin-right:6px"></span>${esc(x[0])}<small>${esc(x[3])}</small></div><span class="amt">${usd0(x[1])}</span></div>`).join("")}
     ${efe?"":`<p class="note">¿Tenés dólares fuera de Balanz (en el banco o en efectivo)? Cargalos en Ajustes para que cuenten acá.</p>`}
-    <p class="note"><b>Fondo de emergencia:</b> lo disponible hoy cubre ${(liqHoy*tc/Math.max(1,num(cfg.sueldoARS))).toLocaleString("es-AR",{maximumFractionDigits:1})} meses de tu sueldo; con lo que se vende en 2 días, ${((liqHoy+liq2)*tc/Math.max(1,num(cfg.sueldoARS))).toLocaleString("es-AR",{maximumFractionDigits:1})}.</p></div>`;
-  h+=`<div class="pat"><small>Tu patrimonio (caso conservador)</small><span class="fig">${usd0(tot)}</span><small>Balanz y dólares ${usd0(liqHoy+liq2)} · depto ${usd0(dep)} neto · MEP ${ars(tc)}</small>
+    <p class="note"><b>Fondo de emergencia:</b> ${(()=>{const gr=gastoReal(),ar=ahorroReal(),f1=n=>n.toLocaleString("es-AR",{maximumFractionDigits:1}),g=Math.max(1,gr.v),gd=g+ar.dep*tc;return `lo disponible hoy cubre ${f1(liqHoy*tc/g)} meses de gastos (${gr.fuente==="real"?"tus gastos reales: ":"tu presupuesto, todavía sin meses completos: "}${ars(gr.v)} por mes); con lo que se vende en 2 días, ${f1((liqHoy+liq2)*tc/g)}.`+(ar.dep>1?` Si sumás la cuota del depto (${usd0(ar.dep)}), serían ${f1(liqHoy*tc/gd)} y ${f1((liqHoy+liq2)*tc/gd)}.`:"")})()}</p></div>`;
+  const patH=`<div class="pat"><small>Tu patrimonio (caso conservador)</small><span class="fig">${usd0(tot)}</span><small>Balanz y dólares ${usd0(liqHoy+liq2)} · depto ${usd0(dep)} neto · MEP ${ars(tc)}</small>
     <small style="margin-top:6px">El depto se cuenta a tu precio mínimo de venta (${usd0(num(plan?.ro?.usdM2Cons))}/m²): te toca tu 35% del porcentaje pagado, menos ${Math.round(num(plan?.ro?.comision)*100)}% de comisión. Si sale a ${usd0(num(plan?.ro?.usdM2))}/m², serían ${usd0(tot-dep+depOpt)}.</small>
     <div class="split">${parts.map(([k,v])=>`<i style="width:${v/tot*100}%;background:${COLS[k]||"#ccc"}"></i>`).join("")}</div>
     <div class="lg">${parts.map(([k,v])=>`<span><b style="background:${COLS[k]||"#ccc"}"></b>${esc(k)} ${Math.round(v/tot*100)}%</span>`).join("")}</div></div>`;
+  h+=patH+liqH;
   if(inv){
     const costo=(inv.pos||[]).reduce((s,p)=>s+(p.usd?num(p.usdCosto)*tc:num(p.costo)),0),gan=bal-num(inv.liquidezARS)-costo;
+    const posL=inv.pos||[],conU=posL.filter(p=>costoUsd(p)!=null),valU=conU.reduce((s,p)=>s+(p.usd?num(p.usdValor):posVal(p)/tc),0),ganU=conU.reduce((s,p)=>s+(p.usd?num(p.usdValor):posVal(p)/tc)-costoUsd(p),0),cobU=posL.length?conU.length/posL.length:0;
     const fl=invFlows().filter(f=>f.fecha<addM(today().slice(0,7),12)+"-01");
     const cup=fl.filter(f=>f.tipo!=="amortización").reduce((s,f)=>s+f.usd,0),am=fl.filter(f=>f.tipo==="amortización").reduce((s,f)=>s+f.usd,0);
     h+=`<div class="inv"><h2>Balanz</h2><p class="sub">${esc(inv.act||"")}${precios?.act?" · precios "+esc(precios.act):""}</p>
       <div class="grid2"><div class="box"><small>Valor hoy</small><b>${ars(bal)}</b><small>${usd0(balU)}</small></div>
-      <div class="box"><small>Ganancia según Balanz</small><b class="${gan>=0?"up":"dn"}">${gan>=0?"+":""}${ars(gan)}</b><small>en pesos, incluye la suba del dólar</small></div>
+      ${cobU===1?`<div class="box"><small>Ganancia en dólares</small><b class="${ganU>=0?"up":"dn"}">${ganU>=0?"+":"−"}${usd0(Math.abs(ganU))}</b><small>descontando la suba del dólar</small></div>`:cobU>0?`<div class="box"><small>Ganancia en dólares</small><b class="${ganU>=0?"up":"dn"}">${ganU>=0?"+":"−"}${usd0(Math.abs(ganU))}</b><small>solo ${conU.length} de ${posL.length} posiciones tienen costo en USD</small></div>`:`<div class="box"><small>Ganancia según Balanz</small><b class="${gan>=0?"up":"dn"}">${gan>=0?"+":""}${ars(gan)}</b><small>en pesos: incluye la suba del dólar, no es ganancia real. Cargá el costo en USD de cada posición para verla en dólares.</small></div>`}
       <div class="box"><small>Renta próximos 12 meses</small><b>${usd(cup)}</b><small>cupones y dividendos</small></div>
-      <div class="box"><small>Te devuelven capital</small><b>${usd0(am)}</b><small>amortizaciones en 12 meses</small></div></div>
-      ${Object.entries(groups).map(([k,l])=>`<div class="grp"><span>${esc(k)}</span><span>${ars(l.reduce((s,x)=>s+x.v,0))}</span></div>`+l.sort((a,b)=>b.v-a.v).map(p=>{const c=p.usd?num(p.usdCosto)*tc:num(p.costo),g=p.v-c,pc=c?g/c*100:0;return `<div class="pos"><div><b>${esc(p.t)}</b> <small>${esc(p.nombre||"")}</small></div><div class="r"><b>${ars(p.v)}</b></div><small>${p.cant?esc(p.cant)+(p.usd?" cuotapartes":" nominales")+" · ":""}${Math.round(p.v/bal*100)}% de Balanz</small><small class="r ${g>=0?"up":"dn"}">${k==="Liquidez"?"":(g>=0?"+":"")+ars(g)+" ("+(pc>=0?"+":"")+pc.toFixed(1)+"%)"}</small></div>`}).join("")).join("")}
+      <div class="box"><small>Te devuelven capital</small><b>${usd0(am)}</b><small>amortizaciones en 12 meses: es capital, no renta</small></div></div>
+      ${Object.entries(groups).map(([k,l])=>`<div class="grp"><span>${esc(k)}</span><span>${ars(l.reduce((s,x)=>s+x.v,0))}</span></div>`+l.sort((a,b)=>b.v-a.v).map(p=>{const c=p.usd?num(p.usdCosto)*tc:num(p.costo),cu=costoUsd(p),g=cu!=null?p.v/tc-cu:p.v-c,pc=cu!=null?(cu?g/cu*100:0):(c?g/c*100:0),gTxt=cu!=null?(g>=0?"+":"−")+usd0(Math.abs(g)):(g>=0?"+":"")+ars(g)+" en $";return `<div class="pos"><div><b>${esc(p.t)}</b> <small>${esc(p.nombre||"")}</small></div><div class="r"><b>${ars(p.v)}</b></div><small>${p.cant?esc(p.cant)+(p.usd?" cuotapartes":" nominales")+" · ":""}${Math.round(p.v/bal*100)}% de Balanz</small><small class="r ${g>=0?"up":"dn"}">${k==="Liquidez"?"":gTxt+" ("+(pc>=0?"+":"")+pc.toFixed(1)+"%)"}</small>${p.usd?`<small style="grid-column:1/-1">Valor cargado a mano${p.usdAct?" el "+esc(new Date(p.usdAct+"T12:00").toLocaleDateString("es-AR",{day:"numeric",month:"short"})):" (sin fecha)"}: no se actualiza solo. <button class="paid" type="button" data-posusd="${p.i}" style="min-height:30px;padding:0 10px;margin-left:4px">Actualizar</button></small>`:""}</div>`}).join("")).join("")}
     </div>
     <div class="inv"><h2>Próximos cobros</h2><p class="sub">Cupones, amortizaciones y dividendos (los dividendos son estimados, ya netos del 30% de retención de EE.UU.).</p>
     </div>${(()=>{const by={};fl.forEach(f=>(by[f.fecha.slice(0,7)]=by[f.fecha.slice(0,7)]||[]).push(f));return Object.entries(by).map(([m,l],i)=>`<details class="mcard"${i===0?" open":""}><summary><b>${esc(MES(m))}</b><b class="amt in">+${usd(l.reduce((s,f)=>s+f.usd,0))}</b><small>${l.length} cobro${l.length>1?"s":""}</small></summary>${l.map(f=>`<div class="li"><div>${esc(f.t)} · ${esc(f.tipo)}${f.est?'<span class="tag">estimado</span>':""}<small>${esc(new Date(f.fecha+"T12:00").toLocaleDateString("es-AR",{day:"numeric",month:"short"}))}</small></div><span class="amt in">+${usd(f.usd)}</span></div>`).join("")}</details>`).join("")||`<p class="empty">Sin cobros cargados.</p>`})()}`;
@@ -507,6 +572,134 @@ function roHTML(){
     ${P.map(x=>`<tr class="${x.paid?"":"fut"}"><td><b style="font-weight:600">${esc(MES(x.m))}</b>${x.paid?'<span class="tag ok">pagado</span>':x.est?'<span class="tag">estimado</span>':""}<small style="display:block;color:var(--soft)">${esc(x.label)} · ${usd0(x.usd)}</small></td><td></td><td>${x.dol?"—":"×"+x.f.toFixed(2)}</td><td>${x.dol?usd0(x.usd):ars(x.ars)}</td></tr>`).join("")}
     </tbody></table></div></details><p class="note">${esc(r.nota||"")}</p></div>`;
 }
+
+/* ---------- proyección de patrimonio a largo plazo ---------- */
+const PERFILES={conservador:{n:"Conservador",mu:.015,sd:.04,t:"Más bonos y liquidez: rinde menos (1,5% real) pero con menos altibajos."},moderado:{n:"Moderado",mu:.025,sd:.08,t:"2,5% real por año, el mismo supuesto que el plan de tu papá."},acciones:{n:"Más acciones",mu:.035,sd:.15,t:"Más acciones: rinde más (3,5% real) pero con más años malos."}};
+const PROY0={edad:30,anos:30,deja:0,ahorro:0,meta:500000,depto:true,perfil:"moderado"};
+/*SIM-START*/
+function mkRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+/* rendimiento real de un año: lognormal con media mu y desvío sd */
+function yearRet(r,mu,sd){const s2=Math.log(1+sd*sd/((1+mu)*(1+mu))),m=Math.log(1+mu)-s2/2;return Math.exp(m+Math.sqrt(s2)*gauss(r))-1}
+/* un recorrido: P.inv[k] = USD que se invierten en el mes k; P.dep[j] = valor del depto tras j meses */
+function runPath(r,P){const Y=Math.ceil(P.months/12),w=new Float64Array(Y+1),rs=new Float64Array(Y);let L=P.L0;w[0]=L+P.dep[0];
+  for(let y=0;y<Y;y++){const x=yearRet(r,P.mu,P.sd);rs[y]=x;const g=Math.pow(1+x,1/12);let k=y*12;for(let i=0;i<12&&k<P.months;i++,k++)L=Math.max(0,L*g+P.inv[k]);w[y+1]=L+P.dep[Math.min(P.months,(y+1)*12)]}
+  return{w,rs}}
+function pctl(a,p){return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))]}
+function simulate(P,n,seed){const r=mkRng(seed),Y=Math.ceil(P.months/12),cols=Array.from({length:Y+1},()=>new Float64Array(n));let ok=0;
+  for(let i=0;i<n;i++){const{w}=runPath(r,P);for(let y=0;y<=Y;y++)cols[y][i]=w[y];if(w[Y]>=P.meta)ok++}
+  const q={p10:[],p50:[],p90:[]};cols.forEach(c=>{c.sort();q.p10.push(pctl(c,.1));q.p50.push(pctl(c,.5));q.p90.push(pctl(c,.9))});
+  return{p10:q.p10,p50:q.p50,p90:q.p90,ok:ok/n,Y}}
+/*SIM-END*/
+const lpP=()=>({...PROY0,...proy});
+let lpSel=null,lpRand=null,lpCache=null;
+function lpInputs(){
+  const tc=TC(),p=lpP(),cur=today().slice(0,7),years=Math.max(1,Math.min(60,Math.round(num(p.anos))||30)),months=years*12,pf=PERFILES[p.perfil]||PERFILES.moderado;
+  const ar=ahorroReal(),A=num(p.ahorro)>0?num(p.ahorro):Math.max(0,ar.usd);
+  const ro=plan&&plan.ro?roPays():[],totRo=ro.reduce((s,x)=>s+x.usd,0)||1,r=plan&&plan.ro?plan.ro:null;
+  const dval=mk=>r?num(r.m2)*num(r.usdM2Cons||r.usdM2)*num(r.share)*(ro.filter(x=>x.m<=mk).reduce((s,x)=>s+x.usd,0)/totRo)*(1-num(r.comision)):0;
+  const d=new Float64Array(months),dep=new Float64Array(months+1),inv=new Float64Array(months);
+  const stop=num(p.deja)>num(p.edad)?Math.round((num(p.deja)-num(p.edad))*12):months;
+  for(let k=0;k<=months;k++)dep[k]=p.depto?dval(addM(cur,k)):0;
+  for(let k=0;k<months;k++){const mk=addM(cur,k+1);d[k]=ro.filter(x=>x.m===mk).reduce((s,x)=>s+(x.dol?x.usd:x.ars/tc),0);inv[k]=k<stop?A-d[k]:0}
+  const L0=LQ?LQ.hoy+LQ.dos:0;
+  return{P:{L0,months,mu:pf.mu,sd:pf.sd,inv,dep,meta:num(p.meta)},A,ar,L0,dep0:p.depto?dep[0]:0,pf,years,cuotaRef:ar.dep,
+    key:[Math.round(L0),Math.round(A),years,pf.mu,pf.sd,num(p.meta),p.depto?1:0,stop,Math.round(dep[months]),Math.round(d.reduce((s,x)=>s+x,0))].join("|")}}
+const fK=n=>{const a=Math.abs(n);return a>=1e6?(n/1e6).toLocaleString("es-AR",{maximumFractionDigits:1})+" M":a>=1e3?Math.round(n/1e3)+" mil":String(Math.round(n))};
+const pc1=x=>(x*100).toLocaleString("es-AR",{maximumFractionDigits:1})+"%";
+const LPW=340,LPH=230,LPL=46,LPR=14,LPT=12,LPB=26;
+function renderLP(){
+  if($("ps-lp").hidden&&!renderLP.force)return;
+  if(!plan||!LQ){$("lpHero").innerHTML=`<small>Patrimonio</small><span class="fig">—</span><p>Cargando…</p>`;return}
+  const p=lpP(),I=lpInputs();
+  if(!lpCache||lpCache.key!==I.key)lpCache={key:I.key,...simulate(I.P,1000,20261203)};
+  const S=lpCache,Y=S.Y,edad=num(p.edad)||30,yr0=new Date().getFullYear();
+  if(lpSel==null||lpSel>Y)lpSel=Y;
+  const tc=TC(),tot0=I.L0+I.dep0,lbl=y=>`${Math.round(edad+y)} años`;
+  /* resultado mensual */
+  const ahU=I.A,depU=Math.min(ahU,I.cuotaRef||0),libre=ahU-depU;
+  $("lpBoxes").innerHTML=`<div class="box"><small>Te queda por mes${num(p.ahorro)>0?" (lo que cargaste)":""}</small><b>${usd0(ahU)}</b><small>${usd0(depU)} al depto + ${usd0(libre)} libres</small></div>
+    <div class="box"><small>Patrimonio hoy</small><b>${usd0(tot0)}</b><small>${usd0(I.L0)} invertido${p.depto?` + ${usd0(I.dep0)} depto`:", sin contar el depto"}</small></div>
+    <div class="box"><small>Éxito</small><b>${Math.round(S.ok*100)}%</b><small>de los escenarios llegan a ${usd0(num(p.meta))} a los ${Math.round(edad+Y)}</small></div>
+    <div class="box"><small>Rendimiento supuesto</small><b>${pc1(I.pf.mu)} real</b><small>${esc(I.pf.n)} · por encima de la inflación</small></div>`;
+  $("lpWarn").innerHTML=(I.ar.fuente==="presupuesto"&&!(num(p.ahorro)>0)?`<div class="warn"><b>Ojo:</b> todavía no marcaste ningún mes como completo, así que el ahorro sale de tu <b>presupuesto</b> (${usd0(I.A)} por mes), que suele ser más optimista que lo que gastás de verdad. Marcá los meses que cargaste enteros en Supuestos y se recalcula solo.</div>`:I.ar.fuente==="real"&&!(num(p.ahorro)>0)?`<p class="note">El ahorro es el promedio de ${I.ar.n} mes${I.ar.n>1?"es":""} completo${I.ar.n>1?"s":""}: lo que de verdad te quedó después de gastar.</p>`:"")+(I.A<=0?`<div class="warn">Con estos números no te queda para ahorrar: el patrimonio solo crece por lo que ya tenés invertido.</div>`:"");
+  /* gráfico */
+  const ymax=lpYmax(S),xs=y=>LPL+(LPW-LPL-LPR)*y/Y,ys=v=>LPT+(LPH-LPT-LPB)*(1-Math.max(0,v)/ymax);
+  const line=a=>Array.from(a).map((v,y)=>(y?"L":"M")+xs(y).toFixed(1)+" "+ys(v).toFixed(1)).join(" ");
+  const band=S.p90.map((v,y)=>(y?"L":"M")+xs(y).toFixed(1)+" "+ys(v).toFixed(1)).join(" ")+" "+S.p10.map((v,y)=>"L"+xs(Y-y).toFixed(1)+" "+ys(S.p10[Y-y]).toFixed(1)).join(" ")+"Z";
+  const step=Y<=12?2:Y<=25?5:10,xt=[];for(let y=0;y<=Y;y++)if(y%step===0)xt.push(y);
+  const yt=[0,1,2,3,4].map(i=>ymax*i/4);
+  $("lpChart").innerHTML=`<svg class="lpsvg" id="lpSvg" viewBox="0 0 ${LPW} ${LPH}" role="slider" tabindex="0" aria-label="Patrimonio por edad" aria-valuemin="0" aria-valuemax="${Y}" aria-valuenow="${lpSel}">
+    ${yt.map(v=>`<line class="gl" x1="${LPL}" x2="${LPW-LPR}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${LPL-6}" y="${ys(v)+3}" text-anchor="end">${v?fK(v):"0"}</text>`).join("")}
+    ${xt.map(y=>`<text x="${xs(y)}" y="${LPH-8}" text-anchor="middle">${Math.round(edad+y)}</text>`).join("")}
+    <path class="band" d="${band}"/>
+    <path class="ln q90" d="${line(S.p90)}" stroke-width="1.5"/><path class="ln q10" d="${line(S.p10)}" stroke-width="1.5"/><path class="ln q50" d="${line(S.p50)}" stroke-width="2.5"/>
+    ${lpRand?`<path class="ln" id="lpRP" d="${line(lpRand.w)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" opacity=".85"/>`:""}
+    <text x="${xs(Y)-4}" y="${ys(S.p90[Y])-6}" text-anchor="end">Optimista</text><text x="${xs(Y)-4}" y="${ys(S.p50[Y])-6}" text-anchor="end">Mediana</text><text x="${xs(Y)-4}" y="${ys(S.p10[Y])+13}" text-anchor="end">Pesimista</text>
+    <line id="lpCur" y1="${LPT}" y2="${LPH-LPB}" stroke="var(--ink)" stroke-width="1" opacity=".5"/>
+    <circle id="lpD90" r="4" fill="var(--q90)" stroke="var(--card)" stroke-width="2"/><circle id="lpD50" r="4.5" fill="var(--q50)" stroke="var(--card)" stroke-width="2"/><circle id="lpD10" r="4" fill="var(--q10)" stroke="var(--card)" stroke-width="2"/>
+    </svg><div class="lg" style="display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;margin-top:6px"><span><i class="key" style="background:var(--q90)"></i>Optimista (1 de cada 10 termina mejor)</span><span><i class="key" style="background:var(--q50);height:4px"></i>Mediana</span><span><i class="key" style="background:var(--q10)"></i>Pesimista (9 de cada 10 terminan mejor)</span>${lpRand?`<span><i class="key" style="background:none;border-top:2px dashed var(--ink);height:0"></i>Escenario al azar</span>`:""}</div>`;
+  const rows=[];for(let y=0;y<=Y;y+=Y>25?5:Y>10?5:1)rows.push(y);if(rows[rows.length-1]!==Y)rows.push(Y);
+  $("lpTbl").innerHTML=`<table class="tbl"><thead><tr><th>Edad</th><th>Año</th><th>Pesimista</th><th>Mediana</th><th>Optimista</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${Math.round(edad+y)}</td><td>${yr0+y}</td><td>${usd0(S.p10[y])}</td><td>${usd0(S.p50[y])}</td><td>${usd0(S.p90[y])}</td></tr>`).join("")}</tbody></table>`;
+  lpPaintSel();lpPaintRand();lpPaintMes();lpPaintInputs();
+}
+renderLP.force=false;
+function lpPaintSel(){
+  if(!lpCache)return;const S=lpCache,Y=S.Y,y=Math.max(0,Math.min(Y,lpSel==null?Y:lpSel)),p=lpP(),edad=num(p.edad)||30,yr=new Date().getFullYear()+y;
+  const xs=v=>LPL+(LPW-LPL-LPR)*v/Y;
+  const cur=$("lpCur");if(cur){const x=xs(y);cur.setAttribute("x1",x);cur.setAttribute("x2",x);
+    const m=lpYmax(S),yy=v=>LPT+(LPH-LPT-LPB)*(1-Math.max(0,v)/m);
+    [["lpD90",S.p90],["lpD50",S.p50],["lpD10",S.p10]].forEach(([id,a])=>{const c=$(id);c.setAttribute("cx",x);c.setAttribute("cy",yy(a[y]))});
+    $("lpSvg").setAttribute("aria-valuenow",y);$("lpSvg").setAttribute("aria-valuetext",`${Math.round(edad+y)} años: mediana ${usd0(S.p50[y])}`)}
+  $("lpHero").innerHTML=`<small>Patrimonio a los ${Math.round(edad+y)} años · ${yr}${y===0?" (hoy)":""}</small><span class="fig">${usd0(S.p50[y])}</span><p>Mediana, en dólares de hoy. Pesimista ${usd0(S.p10[y])} · Optimista ${usd0(S.p90[y])}.</p>`;
+  $("lpAge").textContent=`a los ${Math.round(edad+y)} años`;
+  $("lpScen").innerHTML=[["Pesimista","9 de cada 10 simulaciones terminan mejor que esto",S.p10[y],"q10"],["Mediana","la mitad termina mejor y la mitad peor",S.p50[y],"q50"],["Optimista","solo 1 de cada 10 termina mejor que esto",S.p90[y],"q90"]].map(([n,t,v,c])=>`<div class="lpsum"><div><i class="key" style="background:var(--${c})"></i>${n}</div><b class="amt">${usd0(v)}</b><small>${t}</small></div>`).join("");
+  if(lpRand&&lpRand.w[y]!=null){const e=$("lpRandNow");if(e)e.textContent=usd0(lpRand.w[y])}
+}
+function lpYmax(S){const Y=S.Y,m=Math.max(1,S.p90[Y]*1.04,...S.p50),e=Math.pow(10,Math.floor(Math.log10(m))),f=m/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+function lpPaintRand(){
+  const box=$("lpRand");if(!lpRand){box.innerHTML="";$("lpNew").textContent="Nuevo escenario al azar";return}
+  $("lpNew").textContent="Nuevo escenario al azar";const r=lpRand,Y=r.rs.length,neg=[...r.rs].filter(x=>x<0).length,mn=Math.min(...r.rs),mx=Math.max(...r.rs),geo=Math.pow([...r.rs].reduce((a,x)=>a*(1+x),1),1/Y)-1,p=lpP();
+  box.innerHTML=`<div style="margin-top:12px;background:var(--bg);border-radius:18px;padding:12px"><b>Un escenario posible</b><small style="display:block;color:var(--soft);margin-bottom:4px">Una de las historias posibles, línea punteada en el gráfico. Si lo repetís, sale otra.</small>
+    <div class="lpsum"><div>Terminarías con</div><b class="amt">${usd0(r.w[Y])}</b></div>
+    <div class="lpsum"><div>Años con rendimiento negativo</div><b class="amt">${neg} de ${Y}</b></div>
+    <div class="lpsum"><div>Peor año</div><b class="amt dn">${pc1(mn)}</b></div>
+    <div class="lpsum"><div>Mejor año</div><b class="amt up">+${pc1(mx)}</b></div>
+    <div class="lpsum"><div>Rendimiento promedio por año</div><b class="amt">${pc1(geo)}</b><small>real, promedio compuesto (el supuesto es ${pc1(PERFILES[p.perfil||"moderado"].mu)})</small></div></div>`;
+}
+function lpPaintMes(){
+  const cs=cerrados(),m=cs.length?cs[cs.length-1]:month,G=gastoMes(m),tc=TC(),ing=[["Sueldo",num(cfg.sueldoARS)],["Ingreso en dólares"+(num(cfg.ingresoUSD)?` (${usd0(num(cfg.ingresoUSD))})`:""),num(cfg.ingresoUSD)*tc],...ingOtros().map(o=>[o.n,num(o.ars)])].filter(x=>x[1]),I=ing.reduce((s,x)=>s+x[1],0);
+  const cats=Object.entries(G.cat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),dep=depMes(m),inv=G.inv-dep,res=I-G.tot;
+  const li=(n,v,cls,sub)=>`<div class="lpsum"><div>${esc(n)}</div><span class="amt${cls?" "+cls:""}">${ars(v)} <small style="display:inline;color:var(--soft)">${usd0(v/tc)}</small></span>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
+  $("lpRefM").textContent=MES(m)+(cs.length&&cs.includes(m)?" · completo":" · en curso");
+  $("lpMes").innerHTML=`<div class="grp"><span>Ingresos</span><span>${ars(I)}</span></div>${ing.map(x=>li(x[0],x[1],"in")).join("")}
+    <div class="grp"><span>Egresos</span><span>${ars(G.tot)}</span></div>${cats.map(([c,v])=>li(c,v,"")).join("")||`<p class="empty">Sin gastos cargados.</p>`}
+    ${G.reint?`<p class="note">OSDE y monotributo (${ars(G.reint)}) no figuran: los paga la empresa, entra y sale.</p>`:""}
+    <div class="grp"><span>Inversión, no es gasto</span><span>${ars(G.inv)}</span></div>${dep?li("Cuota del depto (Real Option)",dep,"","suma al valor del depto hasta que lo termines de pagar"):""}${inv>0?li("Inversiones en Balanz",inv,""):""}
+    <div class="lpsum" style="border-top:2px solid var(--line);margin-top:6px;padding-top:10px"><div><b>${res>=0?"Superávit":"Déficit"} del mes</b></div><b class="amt${res>=0?" in":" dn"}">${ars(Math.abs(res))} <small style="display:inline;color:var(--soft)">${usd0(Math.abs(res)/tc)}</small></b><small>Ingresos menos egresos, sin contar lo que va a inversión. Lo que se invierte sale de acá.</small></div>`;
+}
+function lpPaintInputs(){
+  const p=lpP();[["lpEdad","edad"],["lpAnos","anos"],["lpMeta","meta"]].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=p[k]});
+  [["lpAh","ahorro"],["lpDeja","deja"]].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=num(p[k])>0?p[k]:""});
+  $("lpPerf").innerHTML=Object.entries(PERFILES).map(([k,f])=>`<button type="button" class="chip" data-lpperf="${k}" aria-pressed="${(p.perfil||"moderado")===k}">${esc(f.n)}</button>`).join("");
+  $("lpPerfN").textContent=(PERFILES[p.perfil]||PERFILES.moderado).t+" Son supuestos, no promesas.";
+  $("lpDepto").innerHTML=`<button type="button" class="chip" data-lpdepto="1" aria-pressed="${!!p.depto}">Contar el depto</button><button type="button" class="chip" data-lpdepto="0" aria-pressed="${!p.depto}">No contarlo</button>`;
+  const ms=months().filter(m=>m<today().slice(0,7)).slice(-8),cs=cerrados();
+  $("lpMeses").innerHTML=ms.length?ms.map(m=>`<button type="button" class="chip" data-lpmes="${m}" aria-pressed="${cs.includes(m)}">${esc(MES(m))}${cs.includes(m)?" ✓":""}</button>`).join(""):`<span class="note" style="margin:0">Todavía no hay meses anteriores con movimientos.</span>`;
+  $("lpMesesN").textContent=cs.length?`El ahorro usa el promedio de los últimos ${Math.min(6,cs.length)} mes${cs.length>1?"es":""} completo${cs.length>1?"s":""}. Marcá cada mes cuando termines de cargarlo.`:"Marcá solo los meses que cargaste enteros (tarjeta, Mercado Pago, transferencias y expensas). Así el ahorro sale de lo que gastás de verdad.";
+}
+async function lpSave(patch){if(!db)return;proy={...proy,...patch};try{await db.doc("config/proy").set(proy);toast("Guardado")}catch(e){toast("No se pudo guardar")}}
+$("lpChart").addEventListener("pointerdown",e=>{const s=e.target.closest("svg");if(s&&s.setPointerCapture)try{s.setPointerCapture(e.pointerId)}catch(_){}lpPoint(e)});
+$("lpChart").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)lpPoint(e)});
+$("lpChart").addEventListener("keydown",e=>{if(!lpCache)return;const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d)return;e.preventDefault();lpSel=Math.max(0,Math.min(lpCache.Y,(lpSel==null?lpCache.Y:lpSel)+d));lpPaintSel()});
+function lpPoint(e){const s=$("lpSvg");if(!s||!lpCache)return;const r=s.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*LPW;lpSel=Math.max(0,Math.min(lpCache.Y,Math.round((vx-LPL)/(LPW-LPL-LPR)*lpCache.Y)));lpPaintSel()}
+$("lpNew").addEventListener("click",()=>{if(!lpCache)return;const I=lpInputs(),r=mkRng(Math.floor(Math.random()*2147483647)),o=runPath(r,I.P);lpRand=o;renderLP.force=true;renderLP();renderLP.force=false});
+document.addEventListener("change",e=>{const i=e.target.closest("[data-lp]");if(!i)return;const k=i.dataset.lp,v=num(i.value);lpSel=null;
+  const lim={edad:[14,100],anos:[1,60],ahorro:[0,1e7],deja:[0,120],meta:[0,1e10]}[k];lpSave({[k]:Math.max(lim[0],Math.min(lim[1],v))})});
+document.addEventListener("click",async e=>{
+  const pf=e.target.closest("[data-lpperf]");if(pf){lpRand=null;lpSave({perfil:pf.dataset.lpperf});return}
+  const dp=e.target.closest("[data-lpdepto]");if(dp){lpSave({depto:dp.dataset.lpdepto==="1"});return}
+  const mm=e.target.closest("[data-lpmes]");if(mm){const k=mm.dataset.lpmes;if(!db)return;cerr={...cerr,[k]:!cerr[k]};try{await db.doc("config/cerrados").set(cerr);toast(cerr[k]?"Mes marcado como completo":"Mes desmarcado")}catch(err){toast("No se pudo guardar")}}});
 
 /* ---------- sheet ---------- */
 function fields(m){
@@ -579,10 +772,10 @@ function render(){
   const fl=filt==="all"?ms:ms.filter(m=>m.tipo===filt);
   $("all").innerHTML=fl.length?`<div class="card" style="padding-top:4px">${grouped(fl)}</div>`:`<p class="empty">Nada por acá en ${esc(monthLabel(month))}.</p>`;
   $("fx").innerHTML=dolar?`<span>MEP <b>${ars(num(dolar.mep))}</b></span><span>Oficial <b>${ars(num(dolar.oficial))}</b></span><small>${esc(dolar.act||"")}</small>`:"";
-  renderPres();renderHist();renderFlujos();renderInv();
+  renderPres();renderHist();renderFlujos();renderInv();renderLP();
   $("liqCard").hidden=!LQ;if(LQ)$("liqCard").innerHTML=`<h2>Tu liquidez <a>Ver inversiones</a></h2><div class="grid2" style="margin-top:0"><div class="box"><small>Disponible hoy</small><b>${usd0(LQ.hoy)}</b></div><div class="box"><small>Vendiendo, en 1-2 días</small><b>${usd0(LQ.dos)}</b></div></div><p class="note">Además, ${usd0(LQ.dep)} inmovilizados en el depto (caso conservador).</p>`;
 }
-$("planSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#planSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("ps-pres").hidden=b.dataset.ps!=="pres";$("ps-flu").hidden=b.dataset.ps!=="flu"});
+$("planSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#planSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("ps-pres").hidden=b.dataset.ps!=="pres";$("ps-flu").hidden=b.dataset.ps!=="flu";$("ps-lp").hidden=b.dataset.ps!=="lp";if(b.dataset.ps==="lp")renderLP()});
 $("fijAdd").addEventListener("click",()=>openFij(null));
 document.addEventListener("click",e=>{const f=e.target.closest("[data-fij]");if(f&&plan)openFij(+f.dataset.fij)});
 $("fdX").addEventListener("click",()=>$("fijDlg").classList.remove("on"));
@@ -644,6 +837,8 @@ const syncCfg=()=>["sueldoARS","ingresoUSD","efectivoUSD"].forEach(k=>{if(docume
   db.doc("inv/precios").onSnapshot(s=>{if(s.exists){precios=s.data();render()}},()=>{});
   db.doc("config/dolar").onSnapshot(s=>{if(s.exists){dolar=s.data();render()}},()=>{});
   db.doc("config/plan").onSnapshot(s=>{if(s.exists){plan=s.data();render()}},()=>{});
+  db.doc("config/proy").onSnapshot(s=>{proy=s.exists?s.data():{};lpCache=null;render()},()=>{});
+  db.doc("config/cerrados").onSnapshot(s=>{cerr=s.exists?s.data():{};render()},()=>{});
 })();
 }
 </script>
